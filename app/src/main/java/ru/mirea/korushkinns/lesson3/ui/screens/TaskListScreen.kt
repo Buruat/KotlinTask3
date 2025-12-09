@@ -86,8 +86,8 @@ fun TaskListScreen() {
                             items(categoryTasks) { task ->
                                 TaskItem(
                                     task = task,
-                                    onTaskChecked = { isChecked ->
-                                        viewModel.updateTask(task.id, isChecked)
+                                    onTaskChecked = {
+                                        viewModel.updateTask(task.id)
                                     },
                                     onDeleteTask = {
                                         viewModel.deleteTask(task.id)

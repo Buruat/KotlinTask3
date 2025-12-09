@@ -1,46 +1,28 @@
 package ru.mirea.korushkinns.lesson3.viewmodel
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
 import ru.mirea.korushkinns.lesson3.data.Task
 
 class TaskViewModel : ViewModel() {
 
-    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
-    val tasks: StateFlow<List<Task>> = _tasks
-
-    private var nextId = 1
+    // Просто список в StateFlow
+    val tasks = MutableStateFlow<List<Task>>(emptyList())
 
     fun addTask(title: String, description: String, category: String) {
-        viewModelScope.launch {
-            val newTask = Task(
-                id = nextId++,
-                title = title,
-                description = description,
-                category = category
-            )
-            _tasks.value = _tasks.value + newTask
-        }
+        val newId = if (tasks.value.isEmpty()) 1 else tasks.value.last().id + 1
+        val newTask = Task(id = newId, title = title, category = category, description = description)
+        tasks.value = tasks.value + newTask
     }
 
-    fun updateTask(taskId: Int, isCompleted: Boolean) {
-        viewModelScope.launch {
-            _tasks.value = _tasks.value.map { task ->
-                if (task.id == taskId) {
-                    task.copy(isCompleted = isCompleted)
-                } else {
-                    task
-                }
-            }
+    fun updateTask(taskId: Int) {
+        tasks.value = tasks.value.map { task ->
+            if (task.id == taskId) task.copy(isCompleted = !task.isCompleted)
+            else task
         }
     }
 
     fun deleteTask(taskId: Int) {
-        viewModelScope.launch {
-            _tasks.value = _tasks.value.filter { it.id != taskId }
-        }
+        tasks.value = tasks.value.filter { it.id != taskId }
     }
 }
